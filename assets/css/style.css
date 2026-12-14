@@ -233,12 +233,15 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
 .values-mini li { display: flex; gap: 14px; align-items: baseline; padding-block: 8px; font-size: 16px; line-height: 1.8; }
 .values-mini .num { color: var(--blue); font-size: 17px; flex: none; }
 
-/* ---------- الخدمات: ثلاث بطاقات جنب بعض ---------- */
-.svc { display: flex; align-items: stretch; border: 1px solid var(--ink); }
-.svc__card { flex: 1 1 0; min-width: 0; position: relative; isolation: isolate; overflow: hidden;
+/* ---------- الخدمات: شريط بطاقات يتحرك بالسحب ---------- */
+.svc-stage { --pad: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); --cw: calc((100vw - 2 * var(--pad)) / 3);
+  position: relative; overflow: hidden; border-block: 1px solid var(--ink); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.svc-stage.is-dragging { cursor: grabbing; }
+.svc-stage:focus-visible { outline-offset: -3px; }
+.svc { display: flex; width: max-content; padding-inline-start: var(--pad); will-change: transform; }
+.svc__card { flex: 0 0 var(--cw); width: var(--cw); box-sizing: border-box; position: relative; isolation: isolate; overflow: hidden;
   padding: clamp(28px, 2.8vw, 40px) clamp(22px, 2.4vw, 34px) clamp(32px, 3vw, 44px); border-inline-start: 1px solid var(--ink);
   transition: background-color .4s, color .4s; }
-.svc__card:first-child { border-inline-start: 0; }
 .svc__card::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; height: 8px; background: var(--blue);
   transform: scaleX(0); transform-origin: right center; transition: transform .5s cubic-bezier(.7, 0, .2, 1); }
 .svc__card.is-on { background: var(--ink); color: var(--white); }
@@ -248,7 +251,7 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
 .svc__no > span { display: inline-block; }
 .svc__card.is-on .svc__no { color: var(--white); }
 .svc__icon { width: 64px; height: 64px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: miter; stroke-linecap: square; will-change: transform; }
-.svc__title { margin-top: clamp(32px, 4.4vw, 64px); font-weight: 900; font-size: clamp(30px, 3.1vw, 42px); line-height: 1.25; }
+.svc__title { margin-top: clamp(32px, 4.4vw, 64px); font-weight: 900; font-size: clamp(28px, 2.9vw, 40px); line-height: 1.25; }
 .svc__desc { margin-top: 12px; font-size: 17px; color: var(--iron); transition: color .4s; }
 .svc__card.is-on .svc__desc { color: rgba(255, 255, 255, .74); }
 .svc__list { margin-top: 26px; }
@@ -256,6 +259,13 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
 .svc__card.is-on .svc__list li { border-color: rgba(255, 255, 255, .22); }
 .svc__list li:last-child { border-bottom: 0; }
 .svc__list .dot { transform: translateY(-1px); }
+.svc-ctrl { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 24px; }
+.svc-hint { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; color: var(--iron); }
+.svc-arrows { display: flex; gap: 8px; }
+.svc-arrows button { width: 48px; height: 48px; display: grid; place-items: center; background: transparent; border: 2px solid var(--ink); color: var(--ink); transition: background-color .2s, color .2s; }
+.svc-arrows button:hover { background: var(--ink); color: var(--white); }
+.svc-arrows button:first-child svg { transform: scaleX(-1); }
+.svc-arrows svg { width: 20px; height: 20px; }
 
 /* ---------- التصوير: قبل / بعد ---------- */
 .photo__head { display: grid; grid-template-columns: 1fr; gap: 20px; }
@@ -373,9 +383,7 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
   .cols { grid-template-columns: 1fr; }
   .col { padding: 28px 0; border-inline-start: 0; border-top: 1px solid var(--ink); }
   .col:first-child { border-top: 0; padding-top: 0; }
-  .svc { flex-direction: column; }
-  .svc__card { flex: none; border-inline-start: 0; border-top: 1px solid var(--ink); }
-  .svc__card:first-child { border-top: 0; }
+  .svc-stage { --cw: min(82vw, 340px); --pad: var(--gutter); }
   .svc__title { margin-top: 24px; }
   .ba__inner, .values, .contact__grid, .footer__grid, .blue-band__inner { grid-template-columns: 1fr; }
   .shots { grid-template-columns: 1fr; }

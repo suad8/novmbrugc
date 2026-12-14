@@ -53,6 +53,24 @@
   };
 
   /* ---------- الحركة ---------- */
+  /* ---------- الخدمات: شريط بطاقات لا نهائي (نسخ تكرار) ---------- */
+  const svcStage = $("#svcStage");
+  const svcTrack = $("#svcGrid");
+  if (svcStage && svcTrack) {
+    const originals = $$(".svc__card", svcTrack);
+    for (let k = 0; k < 2; k++) {
+      originals.forEach((c) => {
+        const n = c.cloneNode(true);
+        n.removeAttribute("id");
+        n.removeAttribute("role");
+        n.setAttribute("aria-hidden", "true");
+        n.setAttribute("inert", "");
+        n.classList.add("is-clone");
+        svcTrack.appendChild(n);
+      });
+    }
+  }
+
   const mm = gsap.matchMedia();
 
   mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -108,7 +126,7 @@
     });
 
     /* الخدمات: دخول فخم — البطاقات تنفتح من تحت، الأيقونات ترسم نفسها، الأرقام تنزل من قناع */
-    const svcGrid = $("#svcGrid");
+    const svcGrid = $("#svcStage");
     if (svcGrid) {
       const cards = $$(".svc__card", svcGrid);
       const q = (s) => $$(s, svcGrid);
@@ -116,7 +134,7 @@
         defaults: { ease: "power3.out" },
         scrollTrigger: { trigger: svcGrid, start: "top 78%", once: true },
       })
-        .from(cards, { clipPath: "inset(100% 0% 0% 0%)", y: 64, duration: 1.1, ease: "power4.inOut", stagger: 0.18, clearProps: "clipPath,transform" }, 0)
+        .from(cards, { clipPath: "inset(100% 0% 0% 0%)", y: 64, duration: 1.1, ease: "power4.inOut", stagger: 0.14, clearProps: "clipPath,transform" }, 0)
         .from(q(".svc__no > span"), { yPercent: 115, duration: 0.8, stagger: 0.18, clearProps: "transform" }, 0.5)
         .fromTo(q(".svc__icon > *"), { strokeDasharray: 1, strokeDashoffset: 1 },
           { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut", stagger: 0.05, clearProps: "strokeDasharray,strokeDashoffset" }, 0.55)
@@ -191,32 +209,93 @@
     gsap.set("#baHandle", { x: () => $("#baStage").offsetWidth / 2 });
   });
 
-  /* ---------- الخدمات: البطاقة تتمدد عند المرور (الجوال: لمسة تفتح/تقفل) ---------- */
-  const svcWrap = $("#svcGrid");
-  if (svcWrap) {
-    const cards = $$(".svc__card", svcWrap);
-    const wide = window.matchMedia("(min-width: 961px)");
-    let active = null;
-    const setActive = (el) => {
-      if (active === el) return;
-      active = el;
-      cards.forEach((c) => {
-        const on = c === el;
-        c.classList.toggle("is-on", on);
-        if (wide.matches) {
-          gsap.to(c, { flexGrow: el ? (on ? 1.35 : 0.92) : 1, duration: reduceMotion ? 0 : 0.75, ease: "power3.out", overwrite: "auto" });
-        }
-      });
+  /* ---------- الخدمات: سحب بالماوس/اللمس + قصور ذاتي + تحرك تلقائي هادئ ---------- */
+  if (svcStage && svcTrack) {
+    const cards = $$(".svc__card", svcTrack);
+    const S = { pos: 0, vel: 0, drift: 0, driftTo: 0 };
+    let setW = 0, dragging = false, hovering = false, visible = true, lastX = 0, lastT = 0, startX = 0, moved = false, resumeId;
+    const wrap = (v) => ((v % setW) + setW) % setW;
+    const measure = () => {
+      const orig = $$(".svc__card:not(.is-clone)", svcTrack);
+      setW = orig.reduce((s, c) => s + c.getBoundingClientRect().width, 0);
+      svcTrack.style.marginInlineStart = -setW + "px";
+      render();
     };
+    const render = () => { if (setW) gsap.set(svcTrack, { x: wrap(S.pos) }); };
+    const DRIFT = 0.035; /* بكسل لكل ميلي ثانية */
+    const wantDrift = () => !reduceMotion && !dragging && !hovering && visible;
+    const resumeSoon = () => { clearTimeout(resumeId); resumeId = setTimeout(() => (S.driftTo = wantDrift() ? DRIFT : 0), 1400); };
+    const settle = () => { S.driftTo = wantDrift() ? S.driftTo : 0; };
+
+    gsap.ticker.add((_, dt) => {
+      if (!setW) return;
+      S.drift += (S.driftTo - S.drift) * Math.min(1, dt / 400);
+      if (!dragging) {
+        S.pos += S.vel * dt + S.drift * dt;
+        S.vel *= Math.pow(0.94, dt / 16.7);
+        if (Math.abs(S.vel) < 0.002) S.vel = 0;
+        render();
+      }
+    });
+
+    const down = (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dragging = true; moved = false; S.vel = 0;
+      gsap.killTweensOf(S);
+      startX = lastX = e.clientX; lastT = performance.now();
+      svcStage.classList.add("is-dragging");
+      S.driftTo = 0; clearTimeout(resumeId);
+      try { svcStage.setPointerCapture(e.pointerId); } catch (_) { /* لا يهم */ }
+    };
+    const move = (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = e.clientX - lastX, dt = Math.max(1, now - lastT);
+      if (Math.abs(e.clientX - startX) > 4) moved = true;
+      S.pos += dx; S.vel = 0.8 * S.vel + 0.2 * (dx / dt);
+      lastX = e.clientX; lastT = now;
+      render();
+    };
+    const up = () => {
+      if (!dragging) return;
+      dragging = false;
+      svcStage.classList.remove("is-dragging");
+      if (performance.now() - lastT > 80) S.vel = 0;
+      resumeSoon();
+    };
+    svcStage.addEventListener("pointerdown", down);
+    svcStage.addEventListener("pointermove", move);
+    svcStage.addEventListener("pointerup", up);
+    svcStage.addEventListener("pointercancel", up);
+    svcStage.addEventListener("dragstart", (e) => e.preventDefault());
+
+    /* الأسهم + لوحة المفاتيح */
+    const go = (dir) => {
+      const step = svcTrack.firstElementChild.getBoundingClientRect().width;
+      S.vel = 0; clearTimeout(resumeId); S.driftTo = 0;
+      gsap.killTweensOf(S);
+      gsap.to(S, { pos: S.pos + dir * step, duration: reduceMotion ? 0 : 0.9, ease: "power3.inOut", onUpdate: render, onComplete: resumeSoon });
+    };
+    $("#svcNext")?.addEventListener("click", () => go(-1));
+    $("#svcPrev")?.addEventListener("click", () => go(1));
+    svcStage.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    });
+
+    /* تمرير الماوس: توقف التحرك التلقائي + البطاقة تتحول لأسود */
     cards.forEach((c) => {
-      c.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") setActive(c); });
-      c.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") setActive(active === c ? null : c); });
+      c.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse" || dragging) return;
+        hovering = true; S.driftTo = 0; c.classList.add("is-on");
+      });
+      c.addEventListener("pointerleave", () => { c.classList.remove("is-on"); });
       if (!reduceMotion) {
         const icon = $(".svc__icon", c);
         const ix = gsap.quickTo(icon, "x", { duration: 0.6, ease: "power3" });
         const iy = gsap.quickTo(icon, "y", { duration: 0.6, ease: "power3" });
         c.addEventListener("pointermove", (e) => {
-          if (e.pointerType !== "mouse") return;
+          if (e.pointerType !== "mouse" || dragging) return;
           const r = c.getBoundingClientRect();
           ix(((e.clientX - r.left) / r.width - 0.5) * -24);
           iy(((e.clientY - r.top) / r.height - 0.5) * 18);
@@ -224,8 +303,14 @@
         c.addEventListener("pointerleave", () => { ix(0); iy(0); });
       }
     });
-    svcWrap.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") setActive(null); });
-    wide.addEventListener("change", () => { gsap.set(cards, { clearProps: "flexGrow" }); cards.forEach((c) => c.classList.remove("is-on")); active = null; });
+    svcStage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovering = false; resumeSoon(); } });
+
+    ScrollTrigger.create({ trigger: svcStage, start: "top bottom", end: "bottom top", onToggle: (st) => { visible = st.isActive; if (!visible) S.driftTo = 0; else resumeSoon(); } });
+    measure();
+    window.addEventListener("resize", measure);
+    ScrollTrigger.addEventListener("refresh", measure);
+    window.addEventListener("load", () => { measure(); resumeSoon(); });
+    resumeSoon();
   }
 
   /* ---------- محادثة الواتساب التفاعلية ---------- */

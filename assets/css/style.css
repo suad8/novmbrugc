@@ -165,7 +165,7 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
 .hero__en { margin-top: 4px; font-size: clamp(10px, 1.1vw, 13px); letter-spacing: .5em; padding-inline-start: .5em; }
 .hero__lead { margin-top: 28px; max-width: 34em; font-size: clamp(16px, 1.5vw, 19px); }
 .hero__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-.hero__services { margin-top: clamp(48px, 7vw, 96px); }
+.hero__services { margin-top: 0; }
 .hero__services .rule { margin-bottom: 0; }
 .strip { display: grid; grid-template-columns: repeat(3, 1fr); }
 .strip__item { display: block; padding: 22px 26px 26px; border-inline-start: 1px solid var(--ink); transition: background-color .2s, color .2s; }
@@ -232,6 +232,20 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
 
 .values-mini li { display: flex; gap: 14px; align-items: baseline; padding-block: 8px; font-size: 16px; line-height: 1.8; }
 .values-mini .num { color: var(--blue); font-size: 17px; flex: none; }
+
+/* ---------- شريط الشركاء ---------- */
+.partners { padding-top: clamp(40px, 5vw, 72px); }
+.partners__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 14px; font-weight: 700; font-size: 14px; border-top: 6px solid var(--ink); }
+.partners__marquee { overflow: hidden; direction: ltr; background: var(--white); border-block: 1px solid var(--ink); }
+.partners__track { display: flex; width: max-content; will-change: transform; }
+.partners__group { display: flex; flex: none; }
+.partner { flex: none; margin: 0; width: clamp(180px, 16vw, 240px); height: 104px; display: grid; place-items: center; padding-inline: 20px; border-inline-start: 1px solid var(--line); }
+.partner img { max-height: 48px; max-width: 100%; width: auto; filter: grayscale(1) contrast(1.1); opacity: .72; transition: filter .3s, opacity .3s; }
+.partner:hover img { filter: none; opacity: 1; }
+.partner__slot { direction: rtl; font-weight: 700; font-size: 14px; color: var(--iron); border: 1.5px dashed rgba(17, 17, 17, .35); padding: 10px 22px; }
+
+/* ---------- ملخّص الخدمات ---------- */
+.highlights { padding-block: clamp(48px, 7vw, 96px) 0; }
 
 /* ---------- الخدمات: شريط بطاقات يتحرك بالسحب ---------- */
 .svc-stage { --pad: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); --cw: calc((100vw - 2 * var(--pad)) / 3);

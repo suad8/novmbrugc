@@ -143,6 +143,15 @@
         .from(q(".svc__list li"), { autoAlpha: 0, x: 28, duration: 0.6, stagger: 0.07, clearProps: "opacity,visibility,transform" }, 1.0);
     }
 
+    /* شريط الشركاء: حركة هادئة تتوقف عند المرور */
+    const pTrack = $("#partnersTrack");
+    if (pTrack) {
+      const pLoop = gsap.fromTo(pTrack, { xPercent: -50 }, { xPercent: 0, duration: 40, ease: "none", repeat: -1 });
+      const pBox = $("#partnersMarquee");
+      pBox.addEventListener("pointerenter", () => gsap.to(pLoop, { timeScale: 0, duration: 0.5 }));
+      pBox.addEventListener("pointerleave", () => gsap.to(pLoop, { timeScale: 1, duration: 0.5 }));
+    }
+
     /* الشريط المتحرك: يتسارع مع سرعة التمرير */
     const ticker = $("#ticker");
     const fillTicker = () => {

@@ -6,6 +6,88 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ==========================================================================
+     المحتوى القابل للتعديل من لوحة التحكم (content.json)
+     edits[path] = { t: {nodeIndex: "نص"}, hidden, href, style:{...} }
+     settings = { title, description, whatsapp, social:{...} }   order = [ids]
+     ========================================================================== */
+  const pathOf = (el) => {
+    const parts = [];
+    while (el && el !== document.body) {
+      const i = Array.prototype.indexOf.call(el.parentNode.children, el) + 1;
+      parts.unshift(el.tagName.toLowerCase() + ":nth-child(" + i + ")");
+      el = el.parentNode;
+    }
+    return parts.join(">");
+  };
+  const byPath = (p) => { try { return document.querySelector("body>" + p); } catch (_) { return null; } };
+
+  const SOCIAL = [
+    ["instagram", "انستقرام", "https://instagram.com/"], ["x", "إكس", "https://x.com/"], ["tiktok", "تيك توك", "https://tiktok.com/@"],
+    ["snapchat", "سناب شات", "https://snapchat.com/add/"], ["email", "البريد", "mailto:"], ["phone", "الجوال", "tel:"],
+  ];
+
+  const applyContent = (c, editing) => {
+    if (!c) return;
+    const S = c.settings || {};
+    const meta = (sel, v) => { const m = $(sel); if (m && v) m.setAttribute("content", v); };
+    if (S.title) { document.title = S.title; meta('meta[property="og:title"]', S.title); }
+    if (S.description) { meta('meta[name="description"]', S.description); meta('meta[property="og:description"]', S.description); }
+    if (S.whatsapp) meta('meta[name="whatsapp-number"]', String(S.whatsapp).replace(/\D/g, ""));
+
+    Object.entries(c.edits || {}).forEach(([p, e]) => {
+      const el = byPath(p);
+      if (!el) return;
+      if (e.t) Object.entries(e.t).forEach(([i, txt]) => {
+        const n = el.childNodes[i];
+        if (n && n.nodeType === 3) { if (n.__orig === undefined) n.__orig = n.nodeValue; n.nodeValue = txt; }
+      });
+      if (e.href && el.tagName === "A") el.setAttribute("href", e.href);
+      if (e.style) Object.entries(e.style).forEach(([k, v]) => { el.style[k] = v; });
+      if (e.hidden) {
+        if (editing) { el.style.opacity = ".25"; el.style.outline = "2px dashed #1F4BD8"; } else el.style.display = "none";
+      }
+    });
+
+    /* روابط التواصل في التذييل */
+    const soc = S.social || {};
+    const box = $("#social");
+    if (box) {
+      const ul = $("ul", box);
+      ul.innerHTML = "";
+      SOCIAL.forEach(([k, label, base]) => {
+        let v = (soc[k] || "").trim();
+        if (!v) return;
+        const href = /^(https?:|mailto:|tel:)/.test(v) ? v : base + v.replace(/^@/, "");
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = href; a.textContent = label; a.rel = "noopener"; if (/^https?:/.test(href)) a.target = "_blank";
+        li.appendChild(a); ul.appendChild(li);
+      });
+      box.hidden = !ul.children.length;
+      const lead = box.parentNode;
+      if (lead) lead.classList.toggle("has-social", !box.hidden);
+    }
+
+    /* ترتيب الأقسام (في الموقع الحقيقي فقط) */
+    if (!editing && Array.isArray(c.order)) {
+      const main = $("#main");
+      c.order.forEach((id) => { const n = document.getElementById(id); if (n && n.parentNode === main) main.appendChild(n); });
+    }
+  };
+
+  const loadContent = async () => {
+    const q = new URLSearchParams(location.search);
+    if (q.has("draft")) { try { return JSON.parse(localStorage.getItem("nov-draft")); } catch (_) { /* تجاهل */ } }
+    try {
+      const r = await fetch("content.json", { cache: "no-cache" });
+      if (r.ok) return await r.json();
+    } catch (_) { /* لا يوجد ملف: نكمل بالنص الأصلي */ }
+    return null;
+  };
+  window.NovContent = { pathOf, byPath, applyContent, SOCIAL };
+
+  const boot = () => {
   document.documentElement.classList.add("js");
   gsap.registerPlugin(ScrollTrigger);
 
@@ -391,4 +473,16 @@
   const refresh = () => ScrollTrigger.refresh();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
   window.addEventListener("load", refresh);
+  };
+
+  const editing = new URLSearchParams(location.search).has("edit");
+  const reveal = () => document.documentElement.classList.remove("pending");
+  loadContent()
+    .then((c) => applyContent(c, editing))
+    .catch((e) => console.error(e))
+    .then(() => {
+      reveal();
+      if (editing) { document.documentElement.classList.add("editing"); return; }
+      boot();
+    });
 })();

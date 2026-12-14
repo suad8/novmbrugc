@@ -378,6 +378,8 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
 .footer { padding-block: clamp(48px, 6vw, 80px) 32px; background: var(--paper); }
 .footer__grid { display: grid; grid-template-columns: minmax(0, 320px) 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; padding-block: 36px 40px; }
 .footer__lead { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 24px; }
+html.pending body { visibility: hidden; }
+.footer__lead.has-social { grid-template-columns: repeat(4, auto); }
 .footer__lead h4 { font-weight: 900; font-size: 17px; margin-bottom: 8px; }
 .footer__lead li { padding-block: 2px; font-size: 15px; }
 .footer__lead a:hover { color: var(--blue); }
@@ -419,3 +421,8 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+/* وضع التحرير (لوحة التحكم) */
+html.editing .svc-stage { overflow-x: auto; cursor: default; }
+html.editing .ticker__track, html.editing .partners__track { transform: none !important; }
+html.editing .skip { display: none; }

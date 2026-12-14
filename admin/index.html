@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة تحكم نوفمبر</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar__brand"><span class="mark"><span>ن</span></span><b>لوحة تحكم نوفمبر</b></div>
+    <div class="bar__mid">
+      <div class="seg" role="group" aria-label="حجم المعاينة">
+        <button type="button" data-vp="desktop" aria-pressed="true">سطح المكتب</button>
+        <button type="button" data-vp="mobile" aria-pressed="false">جوال</button>
+      </div>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="bar__end">
+      <button type="button" class="btn btn--line" id="btnLogout" hidden>خروج</button>
+      <button type="button" class="btn" id="btnSave">حفظ ونشر</button>
+    </div>
+  </header>
+
+  <main class="work">
+    <section class="stage" aria-label="معاينة الموقع">
+      <div class="stage__hint" id="hint">انقر على أي نص أو زر أو قسم في الموقع لتعدّله</div>
+      <div class="frame" id="frameBox"><iframe id="preview" title="معاينة الموقع" src="../index.html?edit=1&draft=1"></iframe></div>
+    </section>
+
+    <aside class="panel" aria-label="أدوات التحكم">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="el" aria-selected="true">العنصر</button>
+        <button role="tab" data-tab="gen" aria-selected="false">عام</button>
+        <button role="tab" data-tab="sec" aria-selected="false">الأقسام</button>
+        <button role="tab" data-tab="chg" aria-selected="false">التغييرات <i id="chgCount">٠</i></button>
+      </nav>
+      <div class="pane" id="pane-el"></div>
+      <div class="pane" id="pane-gen" hidden></div>
+      <div class="pane" id="pane-sec" hidden></div>
+      <div class="pane" id="pane-chg" hidden></div>
+    </aside>
+  </main>
+
+  <div class="login" id="login" hidden>
+    <div class="login__box" role="dialog" aria-modal="true" aria-labelledby="loginT">
+      <h2 id="loginT">ربط اللوحة بالموقع</h2>
+      <p>لحفظ التعديلات ونشرها تحتاج «مفتاح وصول» من GitHub (مرة واحدة). المفتاح يُحفظ في متصفحك أنت فقط ولا يُرسل لأي جهة غير GitHub.</p>
+      <ol>
+        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء المفتاح</a>.</li>
+        <li>الاسم: <b>novmbr-admin</b> · الصلاحية: سنة.</li>
+        <li>Repository access ← <b>Only select repositories</b> ← اختر <b class="en">suad8/novmbrugc</b>.</li>
+        <li>Permissions ← Repository ← <b class="en">Contents: Read and write</b>.</li>
+        <li>انسخ المفتاح والصقه هنا:</li>
+      </ol>
+      <input type="password" id="tokenInput" autocomplete="off" spellcheck="false" placeholder="github_pat_..." dir="ltr">
+      <p class="login__err" id="loginErr" role="alert"></p>
+      <div class="login__row"><button type="button" class="btn" id="btnLogin">ربط</button><button type="button" class="btn btn--line" id="btnSkip">متابعة بدون حفظ (معاينة فقط)</button></div>
+    </div>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>

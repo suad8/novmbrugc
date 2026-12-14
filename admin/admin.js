@@ -20,7 +20,7 @@
   let token = localStorage.getItem(KEY_TOKEN) || "";
 
   const TAGS = { h1: "عنوان رئيسي", h2: "عنوان", h3: "عنوان فرعي", h4: "عنوان صغير", p: "فقرة", a: "رابط/زر", button: "زر", li: "عنصر قائمة", span: "نص", section: "قسم", div: "صندوق", article: "بطاقة", figure: "صورة/شكل", svg: "أيقونة", ul: "قائمة", ol: "قائمة", header: "الترويسة", footer: "التذييل", small: "نص صغير", b: "نص عريض", label: "عنوان حقل", legend: "عنوان حقل", s: "نص مشطوب", i: "عنصر" };
-  const SECTIONS = { top: "الغلاف", "ticker-band": "الشريط المائل", partners: "شركاء النجاح", highlights: "ملخّص الخدمات", story: "القصة", services: "أبرز خدماتنا", photo: "التصوير", values: "القيم", campaign: "النطاق الأزرق", contact: "التواصل" };
+  const SECTIONS = { top: "الغلاف", partners: "شركاء النجاح", highlights: "ملخّص الخدمات", story: "القصة", services: "أبرز خدماتنا", photo: "التصوير", values: "القيم", campaign: "النطاق الأزرق", contact: "التواصل" };
   const BRAND = [["#111111", "حبر"], ["#FFFFFF", "أبيض"], ["#EDEBE6", "ورق"], ["#5E5E5A", "حديد"], ["#1F4BD8", "أزرق"]];
 
   const setStatus = (msg, cls = "") => { statusEl.textContent = msg; statusEl.className = "status " + cls; };

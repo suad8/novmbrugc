@@ -227,34 +227,25 @@
 
     /* شريط الشركاء: حركة هادئة تتوقف عند المرور */
     const pTrack = $("#partnersTrack");
+    let pLoop = null;
     if (pTrack) {
-      const pLoop = gsap.fromTo(pTrack, { xPercent: -50 }, { xPercent: 0, duration: 40, ease: "none", repeat: -1 });
+      pLoop = gsap.fromTo(pTrack, { xPercent: -50 }, { xPercent: 0, duration: 40, ease: "none", repeat: -1 });
       const pBox = $("#partnersMarquee");
       pBox.addEventListener("pointerenter", () => gsap.to(pLoop, { timeScale: 0, duration: 0.5 }));
       pBox.addEventListener("pointerleave", () => gsap.to(pLoop, { timeScale: 1, duration: 0.5 }));
     }
 
-    /* الشريط المتحرك: يتسارع مع سرعة التمرير */
-    const ticker = $("#ticker");
-    const fillTicker = () => {
-      const groups = $$(".ticker__group", ticker);
-      const base = Array.from(groups[0].children).slice(0, 4);
-      let guard = 0;
-      while (groups[0].getBoundingClientRect().width < window.innerWidth * 1.05 && guard++ < 6) {
-        base.forEach((n) => groups.forEach((g) => g.appendChild(n.cloneNode(true))));
-      }
-    };
-    fillTicker();
-    const loop = gsap.fromTo(ticker, { xPercent: -50 }, { xPercent: 0, duration: 42, ease: "none", repeat: -1 });
+    /* يتسارع الشريط مع سرعة التمرير */
     let boost;
     ScrollTrigger.create({
       onUpdate: (self) => {
+        if (!pLoop) return;
         const v = Math.abs(self.getVelocity());
         if (v < 80) return;
         if (boost) boost.kill();
         boost = gsap.timeline()
-          .to(loop, { timeScale: 1 + Math.min(v / 450, 6), duration: 0.15, ease: "none", overwrite: true })
-          .to(loop, { timeScale: 1, duration: 1.4, ease: "power2.out" });
+          .to(pLoop, { timeScale: 1 + Math.min(v / 450, 6), duration: 0.15, ease: "none", overwrite: true })
+          .to(pLoop, { timeScale: 1, duration: 1.4, ease: "power2.out" });
       },
     });
 

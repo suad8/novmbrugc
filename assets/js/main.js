@@ -230,8 +230,18 @@
       `أحتاج: ${data.get("service")}`,
       msg && `التفاصيل: ${msg}`,
     ].filter(Boolean).join("\n");
-    status.textContent = "جاري فتح واتساب…";
-    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+    const win = window.open(url, "_blank", "noopener");
+    status.textContent = "";
+    if (!win) {
+      /* بعض المتصفحات والإطارات تمنع فتح النوافذ: نعرض رابطًا عاديًا */
+      const a = document.createElement("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "اضغط هنا لفتح واتساب";
+      a.style.textDecoration = "underline";
+      status.appendChild(a);
+    } else {
+      status.textContent = "جاري فتح واتساب…";
+    }
   });
 
   /* ---------- تحديث المواضع بعد تحميل الخطوط والصور ---------- */

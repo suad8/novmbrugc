@@ -107,11 +107,23 @@
       onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12, overwrite: true, clearProps: "transform" }),
     });
 
-    /* صفوف الخدمات */
-    gsap.from($$("[data-svc]"), {
-      autoAlpha: 0, y: 44, duration: 0.8, stagger: 0.16, clearProps: "transform",
-      scrollTrigger: { trigger: ".svc", start: "top 82%", once: true },
-    });
+    /* الخدمات: دخول فخم — البطاقات تنفتح من تحت، الأيقونات ترسم نفسها، الأرقام تنزل من قناع */
+    const svcGrid = $("#svcGrid");
+    if (svcGrid) {
+      const cards = $$(".svc__card", svcGrid);
+      const q = (s) => $$(s, svcGrid);
+      gsap.timeline({
+        defaults: { ease: "power3.out" },
+        scrollTrigger: { trigger: svcGrid, start: "top 78%", once: true },
+      })
+        .from(cards, { clipPath: "inset(100% 0% 0% 0%)", y: 64, duration: 1.1, ease: "power4.inOut", stagger: 0.18, clearProps: "clipPath,transform" }, 0)
+        .from(q(".svc__no > span"), { yPercent: 115, duration: 0.8, stagger: 0.18, clearProps: "transform" }, 0.5)
+        .fromTo(q(".svc__icon > *"), { strokeDasharray: 1, strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut", stagger: 0.05, clearProps: "strokeDasharray,strokeDashoffset" }, 0.55)
+        .from(q(".svc__title"), { autoAlpha: 0, y: 30, duration: 0.8, stagger: 0.18, clearProps: "opacity,visibility,transform" }, 0.7)
+        .from(q(".svc__desc"), { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.18, clearProps: "opacity,visibility,transform" }, 0.85)
+        .from(q(".svc__list li"), { autoAlpha: 0, x: 28, duration: 0.6, stagger: 0.07, clearProps: "opacity,visibility,transform" }, 1.0);
+    }
 
     /* الشريط المتحرك: يتسارع مع سرعة التمرير */
     const ticker = $("#ticker");
@@ -178,6 +190,43 @@
     gsap.set("#baAfter", { clipPath: "inset(0% 50% 0% 0%)" });
     gsap.set("#baHandle", { x: () => $("#baStage").offsetWidth / 2 });
   });
+
+  /* ---------- الخدمات: البطاقة تتمدد عند المرور (الجوال: لمسة تفتح/تقفل) ---------- */
+  const svcWrap = $("#svcGrid");
+  if (svcWrap) {
+    const cards = $$(".svc__card", svcWrap);
+    const wide = window.matchMedia("(min-width: 961px)");
+    let active = null;
+    const setActive = (el) => {
+      if (active === el) return;
+      active = el;
+      cards.forEach((c) => {
+        const on = c === el;
+        c.classList.toggle("is-on", on);
+        if (wide.matches) {
+          gsap.to(c, { flexGrow: el ? (on ? 1.35 : 0.92) : 1, duration: reduceMotion ? 0 : 0.75, ease: "power3.out", overwrite: "auto" });
+        }
+      });
+    };
+    cards.forEach((c) => {
+      c.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") setActive(c); });
+      c.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") setActive(active === c ? null : c); });
+      if (!reduceMotion) {
+        const icon = $(".svc__icon", c);
+        const ix = gsap.quickTo(icon, "x", { duration: 0.6, ease: "power3" });
+        const iy = gsap.quickTo(icon, "y", { duration: 0.6, ease: "power3" });
+        c.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const r = c.getBoundingClientRect();
+          ix(((e.clientX - r.left) / r.width - 0.5) * -24);
+          iy(((e.clientY - r.top) / r.height - 0.5) * 18);
+        });
+        c.addEventListener("pointerleave", () => { ix(0); iy(0); });
+      }
+    });
+    svcWrap.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") setActive(null); });
+    wide.addEventListener("change", () => { gsap.set(cards, { clearProps: "flexGrow" }); cards.forEach((c) => c.classList.remove("is-on")); active = null; });
+  }
 
   /* ---------- محادثة الواتساب التفاعلية ---------- */
   const chat = $("#chat");

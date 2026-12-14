@@ -236,11 +236,11 @@ section[id], .svc__card[id] { scroll-margin-top: var(--nav-h); }
 /* ---------- شريط الشركاء (شريط مائل أسود مثل شريط النص، والشعارات بألوانها الأصلية) ---------- */
 .partners { position: relative; overflow: hidden; padding-block: clamp(20px, 3vw, 40px) clamp(40px, 5vw, 72px); }
 .partners__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: clamp(30px, 4vw, 52px); font-weight: 700; font-size: 14px; }
-.partners__marquee { width: 112%; margin-inline: -6%; transform: rotate(1.8deg); transform-origin: center; overflow: hidden; direction: ltr; background: var(--ink); border-block: 1px solid var(--ink); }
+.partners__marquee { width: 112%; margin-inline: -6%; transform: rotate(1.8deg); transform-origin: center; overflow: hidden; direction: ltr; background: var(--white); border-block: 6px solid var(--ink); }
 @media (max-width: 640px) { .partners__marquee { transform: rotate(2.6deg); } }
 .partners__track { display: flex; width: max-content; will-change: transform; }
-.partners__group { display: flex; flex: none; padding-block: 14px; }
-.partner { flex: none; margin: 0 7px; width: clamp(180px, 16vw, 240px); height: 112px; display: grid; place-items: center; padding: 14px 20px; background: var(--white); }
+.partners__group { display: flex; flex: none; padding-block: 10px; }
+.partner { flex: none; margin: 0; width: clamp(200px, 18vw, 270px); height: 116px; display: grid; place-items: center; padding: 14px 28px; }
 .partner img { max-height: 76px; max-width: 100%; width: auto; height: auto; }
 
 /* ---------- ملخّص الخدمات ---------- */

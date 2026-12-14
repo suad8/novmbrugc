@@ -117,7 +117,7 @@
     const ticker = $("#ticker");
     const fillTicker = () => {
       const groups = $$(".ticker__group", ticker);
-      const base = Array.from(groups[0].children).slice(0, 3);
+      const base = Array.from(groups[0].children).slice(0, 4);
       let guard = 0;
       while (groups[0].getBoundingClientRect().width < window.innerWidth * 1.05 && guard++ < 6) {
         base.forEach((n) => groups.forEach((g) => g.appendChild(n.cloneNode(true))));

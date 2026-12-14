@@ -176,6 +176,10 @@ section[id], .svc__row[id] { scroll-margin-top: var(--nav-h); }
 .strip__item:hover h3 { color: var(--blue); }
 
 /* ---------- الشريط المتحرك (شريط التغليف) ---------- */
+/* شريط مائل — مثل شريط التغليف */
+.ticker-wrap { position: relative; margin-top: clamp(32px, 4vw, 56px); padding-block: clamp(36px, 5vw, 64px); overflow: hidden; }
+.ticker-wrap .ticker { width: 112%; margin-inline: -6%; transform: rotate(-2.2deg); transform-origin: center; }
+@media (max-width: 640px) { .ticker-wrap .ticker { transform: rotate(-3deg); } }
 .ticker { background: var(--ink); color: var(--white); overflow: hidden; direction: ltr; border-block: 1px solid var(--ink); }
 .ticker__track { display: flex; width: max-content; will-change: transform; }
 .ticker__group { display: flex; align-items: center; flex: none; }
